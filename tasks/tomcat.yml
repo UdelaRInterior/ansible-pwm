@@ -1,10 +1,13 @@
-
-- name: Install Tomcat
-  apt:
-    name: '{{ item }}'
+---
+- name: Install Tomcat packages
+  ansible.builtin.apt:
+    name: "{{ pwm_tomcat_packages }}"
     state: present
-    update_cache: yes
-    cache_valid_time: 86400
-  loop:
-    - tomcat9 
-    - tomcat9-admin
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Enable and start Tomcat
+  ansible.builtin.systemd_service:
+    name: "{{ pwm_tomcat_service }}"
+    enabled: true
+    state: started

@@ -1,0 +1,30 @@
+---
+- name: Download PWM WAR
+  ansible.builtin.get_url:
+    url: "{{ pwm_download_url }}"
+    dest: "{{ pwm_original_war }}"
+    mode: "0644"
+  register: pwm_download_result
+  when: pwm_war_src | length == 0
+
+- name: Copy local PWM WAR
+  ansible.builtin.copy:
+    src: "{{ pwm_war_src }}"
+    dest: "{{ pwm_original_war }}"
+    mode: "0644"
+  register: pwm_copy_result
+  when: pwm_war_src | length > 0
+
+- name: Convert PWM WAR for Tomcat 10
+  ansible.builtin.import_tasks: migration.yml
+  when: pwm_migration_enabled | bool
+
+- name: Deploy PWM WAR
+  ansible.builtin.copy:
+    src: "{{ pwm_converted_war if pwm_migration_enabled else pwm_original_war }}"
+    dest: "{{ pwm_tomcat_webapps_dir }}/{{ pwm_war_name }}"
+    remote_src: true
+    owner: "{{ pwm_war_owner }}"
+    group: "{{ pwm_war_group }}"
+    mode: "{{ pwm_war_mode }}"
+  notify: Restart Tomcat

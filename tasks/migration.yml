@@ -1,0 +1,34 @@
+---
+- name: Install Jakarta EE migration package
+  ansible.builtin.package:
+    name: "{{ pwm_migration_package }}"
+    state: present
+
+- name: Check Jakarta EE migration JAR
+  ansible.builtin.stat:
+    path: "{{ pwm_migration_jar }}"
+  register: pwm_migration_jar_stat
+
+- name: Validate Jakarta EE migration JAR
+  ansible.builtin.assert:
+    that:
+      - pwm_migration_jar_stat.stat.exists
+    fail_msg: "Jakarta EE migration JAR not found at {{ pwm_migration_jar }}"
+
+- name: Check converted PWM WAR
+  ansible.builtin.stat:
+    path: "{{ pwm_converted_war }}"
+  register: pwm_converted_war_stat
+
+- name: Convert PWM WAR to Jakarta EE
+  ansible.builtin.command:
+    argv:
+      - java
+      - -jar
+      - "{{ pwm_migration_jar }}"
+      - "{{ pwm_original_war }}"
+      - "{{ pwm_converted_war }}"
+  when: >
+    pwm_download_result.changed | default(false)
+    or pwm_copy_result.changed | default(false)
+    or not pwm_converted_war_stat.stat.exists

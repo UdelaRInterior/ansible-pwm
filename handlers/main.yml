@@ -1,6 +1,5 @@
 ---
-
-- name: tomcat
-  service:
-    name: tomcat9
+- name: Restart Tomcat
+  ansible.builtin.systemd_service:
+    name: "{{ pwm_tomcat_service }}"
     state: restarted

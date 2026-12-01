@@ -1,7 +1,11 @@
 ---
+- name: Install Java
+  ansible.builtin.import_tasks: java.yml
+  when: pwm_install_java | bool
 
-- include_tasks: java.yml
+- name: Install Tomcat
+  ansible.builtin.import_tasks: tomcat.yml
+  when: pwm_install_tomcat | bool
 
-- include_tasks: tomcat.yml
-
-- include_tasks: pwm.yml
+- name: Deploy PWM
+  ansible.builtin.import_tasks: install.yml
