@@ -8,6 +8,10 @@ pwm_download_url: "https://github.com/pwm-project/pwm/releases/download/{{ pwm_r
 pwm_war_src: ""
 pwm_checksum: ""
 
+# Python dependencies
+pwm_python_packages:
+  - python3-lxml
+
 # Java
 pwm_install_java: true
 pwm_java_packages:
@@ -39,3 +43,9 @@ pwm_migration_package: tomcat-jakartaee-migration
 pwm_migration_jar: /usr/share/tomcat-jakartaee-migration/lib/jakartaee-migration-shaded.jar
 pwm_original_war: /tmp/pwm-original.war
 pwm_converted_war: /tmp/pwm-converted.war
+
+# PWM application environment
+pwm_application_path: /var/lib/pwm
+pwm_application_owner: "{{ pwm_tomcat_user }}"
+pwm_application_group: "{{ pwm_tomcat_group }}"
+pwm_application_mode: "0750"

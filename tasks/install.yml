@@ -28,3 +28,7 @@
     group: "{{ pwm_war_group }}"
     mode: "{{ pwm_war_mode }}"
   notify: Restart Tomcat
+
+- name: Configure PWM environment
+  ansible.builtin.import_tasks: configure.yml
+  notify: Restart Tomcat

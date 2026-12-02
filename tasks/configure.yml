@@ -1,0 +1,44 @@
+---
+- name: Create PWM application directory
+  ansible.builtin.file:
+    path: "{{ pwm_application_path }}"
+    state: directory
+    owner: "{{ pwm_application_owner }}"
+    group: "{{ pwm_application_group }}"
+    mode: "{{ pwm_application_mode }}"
+  
+- name: Install Python dependencies
+  ansible.builtin.package:
+    name: "{{ pwm_python_packages }}"
+    state: present
+  when: pwm_python_packages | length > 0
+
+- name: Configure PWM application path in web.xml
+  community.general.xml:
+    path: "{{ pwm_tomcat_webapps_dir }}/{{ pwm_war_name | regex_replace('\\.war$', '') }}/WEB-INF/web.xml"
+    xpath: "/x:web-app/x:context-param[x:param-name='applicationPath']/x:param-value"
+    value: "{{ pwm_application_path }}"
+    namespaces:
+      x: "http://java.sun.com/xml/ns/javaee"
+  notify: Restart Tomcat
+
+- name: Create Tomcat systemd override directory
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ pwm_tomcat_service }}.service.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Configure Tomcat systemd override for PWM
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/{{ pwm_tomcat_service }}.service.d/override.conf"
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Service]
+      ReadWritePaths={{ pwm_application_path }}
+  notify:
+    - Reload systemd
+    - Restart Tomcat
